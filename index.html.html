@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masked Priming Experiment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#e8e8e8;
+  font-family:'Times New Roman',Times,serif;font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased}
+
+/* Screen system */
+.sc{display:none;position:fixed;inset:0;background:#111;overflow-y:auto;
+    flex-direction:column;align-items:center;justify-content:center}
+.sc.on{display:flex}
+
+/* Consent */
+#s0{justify-content:flex-start;padding:24px 16px}
+.cbox{width:100%;max-width:720px;padding:36px 44px;background:#1a1a1a;
+  border:1px solid #2e2e2e;border-radius:8px;margin:0 auto}
+.cbox h1{font-size:20px;font-weight:bold;margin-bottom:6px}
+.cbox h2{font-size:11px;font-weight:normal;color:#666;margin-bottom:24px;
+  text-transform:uppercase;letter-spacing:.1em}
+.ct{font-size:13px;color:#bbb;line-height:1.9;padding:20px;background:#141414;
+  border:1px solid #2a2a2a;border-radius:6px;margin-bottom:22px}
+.ct p{margin-bottom:12px}
+.ct p:last-child{margin-bottom:0}
+.cr{display:flex;align-items:flex-start;gap:12px;margin-bottom:24px;
+  font-size:14px;color:#ccc;cursor:pointer}
+.cr input{width:18px;height:18px;min-width:18px;margin-top:2px;
+  accent-color:#4f98a3;cursor:pointer}
+.fg{margin-bottom:18px}
+.fg label{display:block;font-size:11px;color:#666;text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:7px}
+.fg input[type=text],.fg input[type=number]{width:100%;padding:10px 14px;
+  background:#141414;border:1px solid #2e2e2e;border-radius:6px;color:#e8e8e8;
+  font-family:'Times New Roman',Times,serif;font-size:15px;outline:none;
+  transition:border-color 160ms}
+.fg input:focus{border-color:#4f98a3}
+.rg{display:flex;gap:24px;margin-top:4px}
+.rl{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.rl input{width:18px;height:18px;accent-color:#4f98a3;cursor:pointer}
+.btn{display:block;width:100%;padding:14px;background:#4f98a3;color:#000;
+  border:none;border-radius:6px;font-family:'Times New Roman',Times,serif;
+  font-size:15px;font-weight:bold;cursor:pointer;text-transform:uppercase;
+  letter-spacing:.1em;transition:background 160ms;margin-top:6px}
+.btn:hover{background:#3a7d87}
+.btn:disabled{background:#222;color:#444;cursor:not-allowed}
+.fe{color:#c05050;font-size:12px;margin-top:5px;display:none}
+
+/* Instructions */
+#s1,#s3{padding:48px 24px}
+.ib{max-width:560px;width:100%}
+.ib h2{font-size:15px;font-weight:bold;margin-bottom:20px;color:#4f98a3;
+  text-transform:uppercase;letter-spacing:.1em}
+.ib p{font-size:14px;color:#ccc;margin-bottom:14px;line-height:1.9;max-width:58ch}
+.kbd{display:flex;gap:24px;justify-content:center;margin:28px 0}
+.ki{text-align:center;flex:1;max-width:200px;
+  background:#1a1a1a;border:1px solid #2e2e2e;border-radius:8px;padding:16px 12px}
+.kb{display:inline-flex;align-items:center;justify-content:center;
+  width:56px;height:56px;background:#222;border:2px solid #3a3a3a;
+  border-bottom:4px solid #3a3a3a;border-radius:8px;
+  font-size:24px;font-weight:bold;margin-bottom:10px}
+.kl{font-size:14px;color:#4f98a3;text-transform:uppercase;
+  letter-spacing:.1em;font-weight:bold;margin-bottom:5px}
+.kd{font-size:12px;color:#999;line-height:1.5}
+.hint{text-align:center;margin-top:36px;font-size:12px;color:#555;
+  text-transform:uppercase;letter-spacing:.12em;
+  animation:pulse 2s ease-in-out infinite}
+.seq{background:#141414;border:1px solid #2a2a2a;border-radius:6px;
+  padding:14px 18px;margin:20px 0;font-size:13px;color:#999;line-height:2.2}
+.seq strong{color:#4f98a3}
+
+/* Trial screen — THE KEY AREA */
+#s2{background:#000}
+#s2.on{background:#000}
+
+#prog{position:fixed;top:0;left:0;right:0;height:3px;background:#0d0d0d;z-index:300}
+#pbar{height:100%;background:#4f98a3;transition:width .5s ease;width:0}
+
+/* STIM: large, centered, no tricks */
+#stimbox{
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#000;
+  z-index:10;
+}
+#stim{
+  font-family:'Times New Roman',Times,serif;
+  font-size:40px;
+  font-weight:normal;
+  color:#fff;
+  text-align:center;
+  letter-spacing:.06em;
+  white-space:nowrap;
+  min-height:52px;
+  min-width:10px;
+  display:block;
+  line-height:1;
+}
+
+/* Keybar */
+#keybar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#0a0a0a;border-top:1px solid #1a1a1a;
+  display:flex;justify-content:center;gap:80px;
+  padding:12px 0;z-index:300
+}
+.kbr{display:flex;flex-direction:column;align-items:center;gap:4px}
+.kbr .k{display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;background:#1a1a1a;border:1px solid #333;
+  border-bottom:3px solid #333;border-radius:6px;
+  font-size:16px;font-weight:bold;color:#ddd}
+.kbr .kn{font-size:13px;color:#4f98a3;font-weight:bold;
+  text-transform:uppercase;letter-spacing:.08em}
+.kbr .kd2{font-size:11px;color:#666}
+
+/* Task label */
+#tlabel{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  font-size:11px;color:#1f1f1f;text-transform:uppercase;
+  letter-spacing:.14em;white-space:nowrap;z-index:300
+}
+
+/* Feedback flash */
+#feedback{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:bold;
+  z-index:200;pointer-events:none;opacity:0;
+  transition:opacity 80ms;
+  background:transparent;
+}
+
+/* Training end */
+#s2b{padding:48px 32px;text-align:center}
+#s2b h2{font-size:18px;margin-bottom:18px;color:#4f98a3}
+#s2b p{font-size:14px;color:#ccc;margin-bottom:12px;max-width:52ch;
+  line-height:1.9;margin-inline:auto}
+.hint2{font-size:12px;color:#555;text-transform:uppercase;letter-spacing:.12em;
+  animation:pulse 2s ease-in-out infinite;margin-top:32px}
+
+/* Break */
+#s4{padding:48px;text-align:center}
+#s4 h2{font-size:20px;margin-bottom:14px;color:#e8e8e8}
+#s4 p{font-size:14px;color:#888;margin-bottom:8px}
+#bst{font-size:14px;color:#4f98a3;margin-bottom:36px;font-weight:bold}
+
+/* Finish */
+#s5{padding:48px;text-align:center}
+#s5 h2{font-size:22px;margin-bottom:16px}
+#s5 p{font-size:14px;color:#888;margin-bottom:28px;max-width:48ch;margin-inline:auto}
+.bdl{padding:14px 48px;background:#4f98a3;color:#000;border:none;
+  border-radius:6px;font-family:'Times New Roman',Times,serif;
+  font-size:15px;font-weight:bold;cursor:pointer;text-transform:uppercase;
+  letter-spacing:.1em;transition:background 160ms}
+.bdl:hover{background:#3a7d87}
+#fstat{margin:20px 0;font-size:14px;color:#888;line-height:2.4}
+#fstat strong{color:#4f98a3;font-size:16px}
+
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ CONSENT ══════════════ -->
+<div id="s0" class="sc on">
+<div class="cbox">
+  <h1>Исследование когнитивных процессов</h1>
+  <h2>Информированное согласие участника</h2>
+  <div class="ct">
+    <p><strong>Уважаемый участник!</strong><br>
+    Вас приглашают принять участие в научном исследовании, посвящённом изучению процессов восприятия и переработки слов.</p>
+    <p><strong>Процедура.</strong> Эксперимент состоит из двух задач. В первой задаче на экране будут появляться слова и бессмысленные буквосочетания. Вам необходимо как можно быстрее и точнее определить, является ли предъявленный стимул существующим русским словом. Во второй задаче вам потребуется определять, содержит ли мелькнувший в начале пробы символьный ряд, например, букву «А».</p>
+    <p>Общая продолжительность — около 30–40 минут. Перед каждой задачей предусмотрена короткая тренировка. Между блоками предусмотрены перерывы.</p>
+    <p><strong>Добровольность.</strong> Участие является полностью добровольным. Вы вправе прекратить участие в любой момент без объяснения причин.</p>
+    <p><strong>Конфиденциальность.</strong> Все данные собираются анонимно и будут использованы исключительно в научных целях. Персональные данные не хранятся на сторонних серверах и не передаются третьим лицам.</p>
+    <p><strong>Контакты.</strong> Если у вас возникнут вопросы — обратитесь к экспериментатору до начала или после завершения сессии. Нажимая «Продолжить», вы подтверждаете, что ознакомились с условиями и добровольно соглашаетесь участвовать.</p>
+  </div>
+  <label class="cr"><input type="checkbox" id="chk">
+    <span>Я ознакомился(ась) с условиями и согласен(на) участвовать в исследовании</span>
+  </label>
+  <div class="fg">
+    <label for="iid">Идентификатор участника</label>
+    <input type="text" id="iid" placeholder="Например: P001" autocomplete="off">
+    <div class="fe" id="eid">Введите идентификатор</div>
+  </div>
+  <div class="fg">
+    <label>Пол</label>
+    <div class="rg">
+      <label class="rl"><input type="radio" name="sex" value="M"> мужчина</label>
+      <label class="rl"><input type="radio" name="sex" value="F"> женщина</label>
+    </div>
+    <div class="fe" id="esex">Укажите пол</div>
+  </div>
+  <div class="fg">
+    <label for="iage">Возраст</label>
+    <input type="number" id="iage" placeholder="Введите возраст" min="10" max="99" autocomplete="off">
+    <div class="fe" id="eage">Введите корректный возраст (10–99)</div>
+  </div>
+  <button class="btn" id="btnc" disabled>Продолжить →</button>
+</div>
+</div>
+
+<!-- ══════════════ INSTRUCTION 1 ══════════════ -->
+<div id="s1" class="sc">
+<div class="ib">
+  <h2>Задача 1: Лексическое решение</h2>
+  <p>В центре экрана будет появляться последовательность букв. Ваша задача — как можно <strong>быстрее и точнее</strong> определить: это <strong>существующее русское слово</strong> или нет.</p>
+  <p>В начале каждой пробы на долю секунды мелькнут символы — <strong>игнорируйте их</strong> и реагируйте только на <strong>последнее слово</strong>, появляющееся на экране.</p>
+  <div class="kbd">
+    <div class="ki">
+      <div class="kb">F</div>
+      <div class="kl">СЛОВО</div>
+      <div class="kd">Существующее<br>русское слово</div>
+    </div>
+    <div class="ki">
+      <div class="kb">J</div>
+      <div class="kl">НЕ СЛОВО</div>
+      <div class="kd">Не является<br>русским словом</div>
+    </div>
+  </div>
+  <p>Держите <strong>левый указательный</strong> палец на клавише <strong>F</strong>, <strong>правый указательный</strong> — на <strong>J</strong>. Сначала — короткая тренировка из нескольких проб.</p>
+  <div class="hint">↓ нажмите ПРОБЕЛ, чтобы начать тренировку</div>
+</div>
+</div>
+
+<!-- ══════════════ TRIAL SCREEN ══════════════ -->
+<div id="s2" class="sc">
+  <div id="prog"><div id="pbar"></div></div>
+  <div id="stimbox">
+    <span id="stim"></span>
+    <span id="qbox" style="display:none;font-family:'Times New Roman',Times,serif;font-size:28px;color:#ccc;text-align:center;white-space:nowrap;letter-spacing:.05em"></span>
+  </div>
+  <div id="feedback"></div>
+  <div id="keybar">
+    <div class="kbr">
+      <div class="k">F</div>
+      <div class="kn" id="kfl">Слово</div>
+      <div class="kd2" id="kfd">существующее рус. слово</div>
+    </div>
+    <div class="kbr">
+      <div class="k">J</div>
+      <div class="kn" id="kjl">Не слово</div>
+      <div class="kd2" id="kjd">не является рус. словом</div>
+    </div>
+  </div>
+  <div id="tlabel"></div>
+</div>
+
+<!-- ══════════════ TRAINING END ══════════════ -->
+<div id="s2b" class="sc">
+  <h2>Тренировка завершена</h2>
+  <p id="tmsg">Вы прошли тренировочные пробы. Если у вас есть вопросы по заданию — задайте их экспериментатору прямо сейчас.</p>
+  <p>Когда будете готовы начать основную часть — нажмите пробел.</p>
+  <div class="hint2">↓ пробел — начать эксперимент</div>
+</div>
+
+<!-- ══════════════ INSTRUCTION 2 ══════════════ -->
+<div id="s3" class="sc">
+<div class="ib">
+  <h2>Задача 2: Обнаружение гласной буквы</h2>
+  <p>В начале каждой пробы на <strong>очень короткое время</strong> мелькнет символьный ряд (прайм). Перед каждым испытанием вы увидите вопрос — например, <strong>«Была ли буква О?»</strong></p>
+  <p>Ваша задача — ответить: <strong>была ли указанная гласная в прайме</strong>? Гласная меняется от пробы к пробе (А, О, И, Е, У).</p>
+  <p>После праймa появится контрольное слово — реагировать на него <strong>не нужно</strong>.</p>
+  <div class="kbd">
+    <div class="ki">
+      <div class="kb">F</div>
+      <div class="kl">БУКВА ЕСТЬ</div>
+      <div class="kd">Указанная гласная<br>присутствовала в прайме</div>
+    </div>
+    <div class="ki">
+      <div class="kb">J</div>
+      <div class="kl">БУКВЫ НЕТ</div>
+      <div class="kd">Указанной гласной<br>в прайме не было</div>
+    </div>
+  </div>
+  <p><strong>Отвечайте, исходя из того, что вы могли заметить в прайме, даже если не уверены. Если сомневаетесь — всё равно выбирайте один из вариантов.</strong></p>
+  <p>По-прежнему: <strong>F</strong> — левый указательный, <strong>J</strong> — правый. Сначала — короткая тренировка с более длинным предъявлением символьного ряда.</p>
+  <div class="hint">↓ нажмите ПРОБЕЛ, чтобы начать тренировку</div>
+</div>
+</div>
+
+<!-- ══════════════ BREAK ══════════════ -->
+<div id="s4" class="sc">
+  <h2>Перерыв</h2>
+  <p>Можете отдохнуть несколько минут.</p>
+  <p id="bst"></p>
+  <p style="font-size:13px;color:#555;margin-top:24px;text-transform:uppercase;
+     letter-spacing:.1em;animation:pulse 2s ease-in-out infinite">
+    ↓ нажмите ПРОБЕЛ, чтобы продолжить</p>
+</div>
+
+<!-- ══════════════ FINISH ══════════════ -->
+<div id="s5" class="sc">
+  <h2>Эксперимент завершён</h2>
+  <p>Благодарим вас за участие в исследовании!</p>
+  <div id="fstat"></div>
+  <button class="bdl" id="btndl">Скачать данные (Excel)</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// СТИМУЛЬНЫЙ МАТЕРИАЛ
+// ════════════════════════════════════════════════
+
+// Тренировка задача 1 (лексическое решение)
+const TIND = [
+  {prime:'школа', target:'школа', condition:'training', target_type:'word'},
+  {prime:'нотса', target:'нотса', condition:'training', target_type:'pseudoword'},
+  {prime:'книга', target:'книга', condition:'training', target_type:'word'},
+  {prime:'блшет', target:'блшет', condition:'training', target_type:'pseudoword'},
+  {prime:'лесок', target:'лесок', condition:'training', target_type:'word'},
+  {prime:'гнрок', target:'гнрок', condition:'training', target_type:'pseudoword'}
+];
+
+// Тренировка задача 2 (обнаружение А) — длинный прайм
+const TDIR = [
+  {prime:'школа', target:'????', condition:'training', target_type:'word',       vowel:'А', vowel_present:true},
+  {prime:'книга', target:'????', condition:'training', target_type:'word',       vowel:'И', vowel_present:true},
+  {prime:'нотса', target:'????', condition:'training', target_type:'pseudoword', vowel:'У', vowel_present:false},
+  {prime:'лесок', target:'????', condition:'training', target_type:'word',       vowel:'Е', vowel_present:true},
+  {prime:'блшет', target:'????', condition:'training', target_type:'pseudoword', vowel:'О', vowel_present:false},
+  {prime:'гнрок', target:'????', condition:'training', target_type:'pseudoword', vowel:'А', vowel_present:false}
+];
+
+// Основные массивы задаются отдельными переменными IND и DET
+// (вставляются ниже как const IND=[...] и const DET=[...])
+
+// ════════════════════════════════════════════════
+// GREEDY SHUFFLE — глобальная утилита
+// Гарантирует отсутствие одинаковых таргетов подряд
+// ════════════════════════════════════════════════
+// shuffleNoConsec: Fisher-Yates + repair-pass
+// Случайное перемешивание с гарантией отсутствия одинаковых таргетов подряд
+function greedyShuffle(arr) {
+  const result = arr.slice();
+  // Fisher-Yates
+  for(let i=result.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  // Repair: до 5 проходов, свапаем подряд-пары с ближайшим подходящим элементом
+  for(let pass=0; pass<5; pass++){
+    for(let i=1; i<result.length; i++){
+      if(result[i].target === result[i-1].target){
+        const limit = Math.min(i+50, result.length);
+        for(let j=i+1; j<limit; j++){
+          if(result[j].target !== result[i-1].target &&
+             (j+1 >= result.length || result[j+1].target !== result[i].target)){
+            [result[i], result[j]] = [result[j], result[i]];
+            break;
+          }
+        }
+      }
+    }
+  }
+  return result;
+}
+
+// ════════════════════════════════════════════════
+// ОСНОВНЫЕ СТИМУЛЫ — ЗАДАЧА 1 (косвенная)
+// Таргеты: слова (word) и псевдослова (pseudoword)
+// Праймы для слов:       identical | inverted | anagram | pseudo_control
+// Праймы для псевдослов: pseudo_identical | inverted_pseudo | anagram_pseudo | pseudo_control
+// Итого: 14 слов × 4 = 56 + 14 псевдослова × 4 = 56 → 112 проб
+// ════════════════════════════════════════════════
+
+(function(){
+  // Слова-таргеты
+  const words = ['билет','вирус','живот','метод','мужик','налог','народ',
+                 'песок','роман','рубеж','сапог','сезон','совет'];
+
+  // Псевдослова-таргеты — полностью независимый набор (не инверсии слов, не анаграммы)
+  const pseudos = ['биром','ветус','вимуж','вотеж','вотим',
+                   'жиког','зонус','логеб','логет','мепол'];
+
+  // Праймы для слов-таргетов
+  const word_primes = {
+    // identical: само слово
+    identical:     {'билет':'билет','вирус':'вирус','живот':'живот','метод':'метод',
+                    'мужик':'мужик','налог':'налог','народ':'народ','песок':'песок',
+                    'роман':'роман','рубеж':'рубеж','сапог':'сапог',
+                    'сезон':'сезон','совет':'совет'},
+    // inverted: инверсия слова
+    inverted:      {'билет':'телиб','вирус':'сурив','живот':'товиж','метод':'дотем',
+                    'мужик':'кижум','налог':'голан','народ':'донар','песок':'косеп',
+                    'роман':'намор','рубеж':'жебур','сапог':'гопас',
+                    'сезон':'нозес','совет':'тевос'},
+    // anagram: анаграмма слова (0 позиционных совпадений)
+    anagram:       {'билет':'лбиет','вирус':'урсив','живот':'вожит','метод':'отдем',
+                    'мужик':'жимук','налог':'лоанг','народ':'ордна','песок':'сокеп',
+                    'роман':'наром','рубеж':'убрже','сапог':'огапс',
+                    'сезон':'нзоес','совет':'овест'}
+  };
+
+  // Праймы для псевдослов-таргетов
+  const pseudo_primes = {
+    // pseudo_identical: само псевдослово
+    pseudo_identical: {'биром':'биром','ветус':'ветус',
+                       'вимуж':'вимуж','вотеж':'вотеж','вотим':'вотим','жиког':'жиког',
+                       'зонус':'зонус','логеб':'логеб',
+                       'логет':'логет','мепол':'мепол'},
+    // inverted_pseudo: инверсия псевдослова
+    inverted_pseudo:  {'биром':'мориб','ветус':'сутев',
+                       'вимуж':'жумив','вотеж':'жетов','вотим':'митов','жиког':'гокиж',
+                       'зонус':'суноз','логеб':'бегол',
+                       'логет':'тегол','мепол':'лопем'},
+    // anagram_pseudo: анаграмма псевдослова (0 позиц. совпадений)
+    anagram_pseudo:   {'биром':'ромби','ветус':'тусве',
+                       'вимуж':'мужви','вотеж':'тежво','вотим':'тимво','жиког':'когжи',
+                       'зонус':'нусзо','логеб':'гебло',
+                       'логет':'гетло','мепол':'полме'}
+  };
+
+  // Несвязанные псевдослова-праймы (контрольные)
+  const ctrl_pseudo = ['хажуф','бекаш','вижаб','зошам','нумиц','фариж',
+                       'бужаг','зишеб','чихуб','бакуш','жочум','нозих',
+                       'вешан','фухиш'];
+
+  const trials = [];
+
+  // Слова-таргеты: 4 условия × 14 = 56 проб
+  words.forEach((w, wi) => {
+    trials.push({prime:word_primes.identical[w],  target:w, condition:'identical',     target_type:'word'});
+    trials.push({prime:word_primes.inverted[w],   target:w, condition:'inverted',      target_type:'word'});
+    trials.push({prime:word_primes.anagram[w],    target:w, condition:'anagram',       target_type:'word'});
+    trials.push({prime:ctrl_pseudo[wi],           target:w, condition:'pseudo_control',target_type:'word'});
+  });
+
+  // Псевдослова-таргеты: 4 условия × 14 = 56 проб
+  pseudos.forEach((pt, pi) => {
+    trials.push({prime:pseudo_primes.pseudo_identical[pt], target:pt, condition:'pseudo_identical', target_type:'pseudoword'});
+    trials.push({prime:pseudo_primes.inverted_pseudo[pt],  target:pt, condition:'inverted_pseudo',  target_type:'pseudoword'});
+    trials.push({prime:pseudo_primes.anagram_pseudo[pt],   target:pt, condition:'anagram_pseudo',   target_type:'pseudoword'});
+    trials.push({prime:ctrl_pseudo[pi],                    target:pt, condition:'pseudo_control',   target_type:'pseudoword'});
+  });
+
+  function shuffle(arr) {
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+  // 92 уникальных пробы × 4 повтора = 368 проб
+  const bigTrials = [...trials,...trials,...trials,...trials];
+  window.IND = greedyShuffle(bigTrials);
+})();
+
+// ════════════════════════════════════════════════
+// ОСНОВНЫЕ СТИМУЛЫ — ЗАДАЧА 2 (прямая, обнаружение гласной)
+// 160 проб: 5 гласных × 4 условия × 8 проб (4 present + 4 absent) = 160
+// Каждой пробе назначается vowel и vowel_present
+// ════════════════════════════════════════════════
+
+(function(){
+  // Слова-праймы сгруппированы по наличию каждой гласной
+  // А: налог народ сапог сезон совет роман — А есть
+  // О: голос город слово молот потом домой — О есть
+  // И: вирус живот билет мужик рубеж — И нет; книга линия — И есть
+  // Е: метод песок — Е есть; налог народ — Е нет
+  // У: вирус рубеж — У есть; метод налог — У нет
+
+  // Структура: для каждой гласной — 4 прайма с гласной + 4 без, в 4 условиях
+  // Итого: 5 гласных × 4 условия × 8 = 160 проб
+
+  const vowelData = {
+    'А': {
+      identical: { yes:['налог','народ','сапог','роман'],    no:['вирус','живот','метод','мужик'] },
+      inverted:  { yes:['голан','ондар','гопас','намор'],    no:['сурив','товиж','дотем','кижум'] },
+      anagram:   { yes:['лоанг','ордна','огапс','наром'],    no:['урсив','вожит','отдем','жимук'] },
+      control:   { yes:['хажуф','катаб','занас','башак'],    no:['вежиб','зошам','нумиц','фариж'] }
+    },
+    'О': {
+      identical: { yes:['голос','город','потом','домой'],    no:['купил','племя','глядь','листы'] },
+      inverted:  { yes:['солог','доrog','мотоп','йомод'],    no:['липук','ямелп','ьдялг','ытсил'] },
+      anagram:   { yes:['огсол','родго','тмопо','домйо'],    no:['пилку','ляемп','дьялг','слыти'] },
+      control:   { yes:['хожуб','зосам','нокив','богаш'],    no:['вижаб','зушим','нелаф','чикуб'] }
+    },
+    'И': {
+      identical: { yes:['билет','мужик','живот','ширма'],    no:['налог','народ','сапог','метод'] },
+      inverted:  { yes:['телиб','кижум','товиж','амриш'],    no:['голан','ондар','гопас','дотем'] },
+      anagram:   { yes:['лбиет','жимук','вожит','маришь'],   no:['лоанг','ордна','огапс','отдем'] },
+      control:   { yes:['жибик','мизан','бивих','тикаж'],    no:['хажуф','зошам','нумиц','вешан'] }
+    },
+    'Е': {
+      identical: { yes:['метод','песок','билет','перо'],     no:['налог','народ','мужик','город'] },
+      inverted:  { yes:['дотем','косеп','телиб','ореп'],     no:['голан','ондар','кижум','доrog'] },
+      anagram:   { yes:['отдем','сокеп','лбиет','рпое'],     no:['лоанг','ордна','жимук','огрод'] },
+      control:   { yes:['хежаб','нетаж','фесим','бекаш'],    no:['зошам','хажуф','жочум','бужаг'] }
+    },
+    'У': {
+      identical: { yes:['вирус','рубеж','мужик','купол'],    no:['налог','народ','метод','билет'] },
+      inverted:  { yes:['сурив','жебур','кижум','лопук'],    no:['голан','ондар','дотем','телиб'] },
+      anagram:   { yes:['урсив','убрже','жимук','кулоп'],    no:['лоанг','ордна','отдем','лбиет'] },
+      control:   { yes:['хужаб','мукиз','бужаг','зушик'],    no:['хажуф','зошам','нелаф','вижаб'] }
+    }
+  };
+
+  const neutral_targets = ['окно','стол','нога','рука','дом','лес','код','тон',
+                            'бег','вес','шаг','лук','мир','ход','ток','зал',
+                            'соль','мяч','сон','дым'];
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  const trials = [];
+  let ti = 0;
+  const vowels = ['А','О','И','Е','У'];
+  const conds  = ['identical','inverted','anagram','control'];
+
+  vowels.forEach(v => {
+    conds.forEach(cond => {
+      const yp = vowelData[v][cond].yes;  // 4 праймов с гласной
+      const np = vowelData[v][cond].no;   // 4 праймов без гласной
+      yp.forEach(prime => {
+        trials.push({
+          prime, target: neutral_targets[ti++ % neutral_targets.length],
+          condition: cond, target_type: 'word',
+          vowel: v, vowel_present: true
+        });
+      });
+      np.forEach(prime => {
+        trials.push({
+          prime, target: neutral_targets[ti++ % neutral_targets.length],
+          condition: cond, target_type: 'word',
+          vowel: v, vowel_present: false
+        });
+      });
+    });
+  });
+
+  window.DET = greedyShuffle(trials);
+})();
+
+
+// ════════════════════════════════════════════════
+// STATE MACHINE — ДВИЖОК ЭКСПЕРИМЕНТА
+// ════════════════════════════════════════════════
+
+// Тайминги (мс)
+const TF  = 1000;  // фиксация
+const TM  =   80;  // маска
+const TP  =   33;  // прайм (основная)
+const TPV =  500;  // прайм тренировка задача 2
+const TPOST_DIR= 300;  // постмаска «СТИМУЛ» в прямой задаче
+const TPOST_IND= 300;  // постмаска «СТИМУЛ» в косвенной задаче
+const TISI=  200;  // межпробный интервал
+const TX  = 2000;  // таймаут ответа
+
+// DOM
+const $stim = document.getElementById('stim');
+const $pbar = document.getElementById('pbar');
+const $tl   = document.getElementById('tlabel');
+const $kfl  = document.getElementById('kfl');
+const $kjl  = document.getElementById('kjl');
+const $kfd  = document.getElementById('kfd');
+const $kjd  = document.getElementById('kjd');
+const $fb   = document.getElementById('feedback');
+
+// Глобальное состояние
+const G = {
+  id:'', sex:'', age:0, t0:'',
+  task: null,    // 'ind' | 'dir'
+  isTrain: false,
+  trials: [],
+  idx: 0,
+  results: [],
+  // текущая проба
+  trialTimer: null,
+  responseHandler: null,
+  // ожидание ответа
+  waitingResponse: false,
+  rt0: 0
+};
+
+// ── Показать экран (только один активен) ──
+function showScreen(id) {
+  document.querySelectorAll('.sc').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+// ── Установить стимул ──
+function stim(txt) {
+  $stim.textContent = txt;
+  const qb = document.getElementById('qbox');
+  if(qb) qb.style.display = 'none';
+}
+
+function stimQuestion(qtext) {
+  $stim.textContent = '';
+  const qb = document.getElementById('qbox');
+  if(qb) { qb.textContent = qtext; qb.style.display = 'block'; }
+}
+
+// ── Блоки перерывов (после пробы с 0-based index) ──
+const BREAK_AFTER = [122, 245]; // lexical_decision: перерыв после 105-й и 210-й пробы
+
+// ════════════════════════════════════════════════
+// CONSENT
+// ════════════════════════════════════════════════
+
+(function(){
+  const $chk  = document.getElementById('chk');
+  const $btnc = document.getElementById('btnc');
+
+  function checkForm() {
+    $btnc.disabled = !(
+      $chk.checked &&
+      document.getElementById('iid').value.trim() &&
+      document.querySelector('input[name="sex"]:checked') &&
+      document.getElementById('iage').value.trim()
+    );
+  }
+
+  $chk.addEventListener('change', checkForm);
+  document.getElementById('iid').addEventListener('input', checkForm);
+  document.getElementById('iage').addEventListener('input', checkForm);
+  document.querySelectorAll('input[name="sex"]').forEach(r =>
+    r.addEventListener('change', checkForm));
+
+  $btnc.addEventListener('click', () => {
+    const id  = document.getElementById('iid').value.trim();
+    const sex = document.querySelector('input[name="sex"]:checked');
+    const age = parseInt(document.getElementById('iage').value);
+    let ok = true;
+    document.getElementById('eid').style.display  = id ? 'none' : 'block'; if(!id) ok=false;
+    document.getElementById('esex').style.display = sex ? 'none' : 'block'; if(!sex) ok=false;
+    if(!age||age<10||age>99) { document.getElementById('eage').style.display='block'; ok=false; }
+    else document.getElementById('eage').style.display='none';
+    if(!ok) return;
+    G.id=id; G.sex=sex.value; G.age=age; G.t0=new Date().toISOString();
+    showScreen('s1');
+    // Ждём Space для начала тренировки 1
+    waitSpace(() => startTask('ind', true));
+  });
+})();
+
+// ════════════════════════════════════════════════
+// ОЖИДАНИЕ ПРОБЕЛА (одноразовый listener)
+// ════════════════════════════════════════════════
+
+function waitSpace(cb) {
+  function handler(e) {
+    if(e.code !== 'Space') return;
+    e.preventDefault();
+    document.removeEventListener('keydown', handler);
+    cb();
+  }
+  document.addEventListener('keydown', handler);
+}
+
+// ════════════════════════════════════════════════
+// СТАРТ ЗАДАЧИ
+// ════════════════════════════════════════════════
+
+function startTask(type, isTrain) {
+  G.task    = type;
+  G.isTrain = isTrain;
+  G.idx     = 0;
+
+  if(type === 'ind') {
+    G.trials  = isTrain ? [...TIND] : [...IND];
+    $kfl.textContent = 'СЛОВО';
+    $kjl.textContent = 'НЕ СЛОВО';
+    $kfd.textContent = 'существующее рус. слово';
+    $kjd.textContent = 'не является рус. словом';
+    $tl.textContent  = isTrain ? 'Тренировка · Задача 1' : 'Задача 1';
+  } else {
+    G.trials  = isTrain ? [...TDIR] : [...DET];
+    $kfl.textContent = 'БУКВА ЕСТЬ';
+    $kjl.textContent = 'БУКВЫ НЕТ';
+    $kfd.textContent = 'гласная присутствовала';
+    $kjd.textContent = 'гласной не было';
+    $tl.textContent  = isTrain ? 'Тренировка · Задача 2' : 'Задача 2';
+  }
+
+  showScreen('s2');
+  runNextTrial();
+}
+
+// ════════════════════════════════════════════════
+// ОСНОВНОЙ ЦИКЛ — state machine через setTimeout
+// ════════════════════════════════════════════════
+
+function runNextTrial() {
+  if(G.idx >= G.trials.length) {
+    onTaskComplete();
+    return;
+  }
+
+  // Обновляем прогресс-бар
+  if(!G.isTrain) {
+    const total = G.task === 'ind' ? IND.length : DET.length;
+    const offset = G.task === 'ind' ? 0 : 50;
+    $pbar.style.width = (offset + (G.idx / total) * 50) + '%';
+  }
+
+  const trial = G.trials[G.idx];
+
+  // Шаг 1: Фиксация
+  stim('+');
+  setTimeout(step_mask, TF);
+
+  function step_mask() {
+    // Шаг 2: Маска
+    stim('########');
+    setTimeout(step_prime, TM);
+  }
+
+  function step_prime() {
+    // Шаг 3: Прайм (vSync + время по rAF)
+    const isVisiblePrime = G.isTrain && G.task === 'dir';
+    const primeDur = isVisiblePrime ? TPV : TP; // мс
+    stim(trial.prime);
+
+    let start = null;
+    function rafPrime(ts) {
+      if (start === null) start = ts;
+      const elapsed = ts - start;
+      if (elapsed >= primeDur) {
+        step_postmask();
+      } else {
+        requestAnimationFrame(rafPrime);
+      }
+    }
+    requestAnimationFrame(rafPrime);
+  }
+
+  function step_postmask() {
+    if(G.task === 'dir') {
+      // Прямая задача: 300 мс «СТИМУЛ», затем вопрос
+      stim('СТИМУЛ');
+      setTimeout(step_target, TPOST_DIR);
+    } else {
+      // Косвенная задача: постмаски нет — сразу таргет
+      step_target();
+    }
+  }
+
+  function step_target() {
+    // Шаг 4: Цель — ждём ответ
+    if(G.task === 'ind') {
+      // Косвенная: показываем таргет (слово/псевдослово)
+      stim(trial.target.toUpperCase());
+    } else {
+      // Прямая: показываем вопрос про гласную
+      stimQuestion('Была ли буква ' + trial.vowel + '?');
+    }
+
+    // Вычисляем правильный ответ сейчас, пока G.task точно актуален
+    const correctResp = getCorrectResp(trial);
+
+    G.rt0 = performance.now();
+    G.waitingResponse = true;
+
+    // Таймаут без ответа — correctResp тоже передаём
+    G.trialTimer = setTimeout(() => {
+      recordAndNext(null, null, -1, correctResp);
+    }, TX);
+
+    // Слушатель клавиш
+    G.responseHandler = function(e) {
+      if(!G.waitingResponse) return;
+      if(e.code !== 'KeyF' && e.code !== 'KeyJ') return;
+      e.preventDefault();
+      const rt = Math.round(performance.now() - G.rt0);
+      clearTimeout(G.trialTimer);
+      G.waitingResponse = false;
+      document.removeEventListener('keydown', G.responseHandler);
+      G.responseHandler = null;
+
+      const resp = e.code === 'KeyF' ? 'F' : 'J';
+      const acc = resp === correctResp ? 1 : 0;
+
+      recordAndNext(resp, rt, acc, correctResp);
+    };
+    document.addEventListener('keydown', G.responseHandler);
+  }
+}
+
+function getCorrectResp(trial) {
+  // Определяем по самой пробе, не по G.task — надёжнее
+  if(trial.vowel !== undefined) {
+    // Прямая задача (обнаружение гласной)
+    return trial.vowel_present ? 'F' : 'J';
+  } else {
+    // Косвенная задача (лексическое решение)
+    return trial.target_type === 'word' ? 'F' : 'J';
+  }
+}
+
+function showFeedback(acc) {
+  $fb.textContent = acc === 1 ? '✓' : '✗';
+  $fb.style.color = acc === 1 ? '#4f98a3' : '#c05050';
+  $fb.style.opacity = '1';
+  setTimeout(() => { $fb.style.opacity = '0'; }, 300);
+}
+
+function recordAndNext(resp, rt, acc, correctResp) {
+  G.waitingResponse = false;
+  stim('');
+
+  if(!G.isTrain) {
+    const trial = G.trials[G.idx];
+    G.results.push({
+      participant_id: G.id,
+      sex: G.sex,
+      age: G.age,
+      task: G.task === 'ind' ? 'lexical_decision' : 'letter_detection',
+      block: getBlock(),
+      trial_number: G.idx + 1,
+      prime: trial.prime,
+      target: trial.target,
+      condition: trial.condition,
+      target_type: trial.target_type,
+      correct_response: correctResp || '',
+      participant_response: resp || '',
+      accuracy: acc,
+      reaction_time: rt !== null ? rt : '',
+      vowel: trial.vowel || '',
+      vowel_present: trial.vowel_present !== undefined
+        ? (trial.vowel_present ? 'yes' : 'no') : '',
+      timestamp: new Date().toISOString()
+    });
+  }
+
+  G.idx++;
+
+  // Проверка на перерыв (только основная задача 1)
+  if(!G.isTrain && G.task === 'ind' && BREAK_AFTER.includes(G.idx - 1)) {
+    const blkNum = BREAK_AFTER.indexOf(G.idx - 1) + 2;
+    showBreak(blkNum);
+  } else {
+    setTimeout(runNextTrial, TISI);
+  }
+}
+
+function getBlock() {
+  if(G.task !== 'ind') return 1;
+  const i = G.idx;
+  if(i < 123) return 1;
+  if(i < 246) return 2;
+  return 3;
+}
+
+// ════════════════════════════════════════════════
+// ЗАВЕРШЕНИЕ ЗАДАЧИ
+// ════════════════════════════════════════════════
+
+function onTaskComplete() {
+  if(!G.isTrain) {
+    $pbar.style.width = G.task === 'ind' ? '50%' : '100%';
+  }
+
+  if(G.isTrain) {
+    // Показать экран конца тренировки
+    const msg = G.task === 'ind'
+      ? 'Вы прошли тренировочные пробы Задачи 1. Если у вас есть вопросы по заданию — задайте их экспериментатору прямо сейчас. Когда будете готовы — нажмите пробел для начала основной части.'
+      : 'Вы прошли тренировочные пробы Задачи 2. Обратите внимание: в основной части символьный ряд будет мелькать значительно быстрее, а после него появится слово «СТИМУЛ» — реагируйте на то, что мелькнуло перед ним, а не на «СТИМУЛ». Есть вопросы? Спросите экспериментатора. Готовы? Нажмите пробел.';
+    document.getElementById('tmsg').textContent = msg;
+    showScreen('s2b');
+    waitSpace(() => startTask(G.task, false));
+  } else if(G.task === 'ind') {
+    // Переход к инструкции задачи 2
+    showScreen('s3');
+    waitSpace(() => startTask('dir', true));
+  } else {
+    showFinish();
+  }
+}
+
+// ════════════════════════════════════════════════
+// ПЕРЕРЫВ
+// ════════════════════════════════════════════════
+
+function showBreak(blkNum) {
+  const total = IND.length;
+  const done  = G.idx;
+  document.getElementById('bst').textContent =
+    `Блок ${blkNum-1} из 3 завершён · Выполнено ${Math.round(done/total*100)}%`;
+  showScreen('s4');
+  waitSpace(() => {
+    showScreen('s2');
+    setTimeout(runNextTrial, 300);
+  });
+}
+
+// ════════════════════════════════════════════════
+// ФИНИШ
+// ════════════════════════════════════════════════
+
+function showFinish() {
+  const rs  = G.results;
+
+  function taskStat(task, label) {
+    const t   = rs.filter(r => r.task === task);
+    const n   = t.length;
+    const ok  = t.filter(r => r.accuracy === 1).length;
+    const mis = t.filter(r => r.accuracy === -1).length;
+    const pct = (n - mis) > 0 ? Math.round(ok / (n - mis) * 100) : 0;
+    return `<div style="margin-bottom:10px">
+      <span style="color:#4f98a3;font-weight:bold;text-transform:uppercase;font-size:11px;letter-spacing:.1em">${label}</span><br>
+      Всего проб: <strong>${n}</strong> &nbsp;·&nbsp;
+      Правильно: <strong>${ok}</strong> &nbsp;·&nbsp;
+      Пропусков: <strong>${mis}</strong> &nbsp;·&nbsp;
+      Точность: <strong>${pct}%</strong>
+    </div>`;
+  }
+
+  document.getElementById('fstat').innerHTML =
+    taskStat('lexical_decision', 'Задача 1 — лексическое решение') +
+    taskStat('letter_detection', 'Задача 2 — обнаружение буквы');
+
+  showScreen('s5');
+  document.getElementById('btndl').addEventListener('click', exportXLSX);
+}
+
+// ════════════════════════════════════════════════
+// EXCEL ЭКСПОРТ
+// ════════════════════════════════════════════════
+
+function exportXLSX() {
+  const wb = XLSX.utils.book_new();
+
+  // Лист 1: Lexical Decision — сырые пробы
+  const H = ['participant_id','sex','age','task','block','trial_number',
+             'prime','target','condition','target_type',
+             'correct_response','participant_response',
+             'accuracy','reaction_time','vowel','vowel_present','timestamp'];
+  const rowsInd = G.results.filter(r=>r.task==='lexical_decision').map(r => {
+    const cr = r.target_type === 'word' ? 'F' : 'J';
+    const acc = r.participant_response === '' ? -1 : (r.participant_response === cr ? 1 : 0);
+    return H.map(h => {
+      if(h === 'correct_response') return cr;
+      if(h === 'accuracy') return acc;
+      return r[h] !== undefined ? r[h] : '';
+    });
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet([H, ...rowsInd]);
+  ws1['!cols'] = [14,5,5,18,6,13,10,10,18,12,18,20,10,14,14,22].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws1, 'Lexical Decision (пробы)');
+
+  // Лист 2: Letter Detection — сырые пробы
+  const rowsDet = G.results.filter(r=>r.task==='letter_detection').map(r => {
+    const cr = r.vowel_present === 'yes' ? 'F' : 'J';
+    const acc = r.participant_response === '' ? -1 : (r.participant_response === cr ? 1 : 0);
+    return H.map(h => {
+      if(h === 'correct_response') return cr;
+      if(h === 'accuracy') return acc;
+      return r[h] !== undefined ? r[h] : '';
+    });
+  });
+  const ws2det = XLSX.utils.aoa_to_sheet([H, ...rowsDet]);
+  ws2det['!cols'] = [14,5,5,18,6,13,10,10,18,12,18,20,10,14,14,22].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws2det, 'Letter Detection (пробы)');
+
+  // Лист 2: Агрегат задача 1
+  function agg(arr, gfn) {
+    const m = {};
+    arr.forEach(r => {
+      const k = gfn(r);
+      if(!m[k]) m[k] = {k, rts:[], accs:[]};
+      if(r.reaction_time !== '') m[k].rts.push(+r.reaction_time);
+      m[k].accs.push(r.accuracy);
+    });
+    return Object.values(m).map(v => {
+      const n  = v.accs.length;
+      const mn = v.rts.length ? Math.round(v.rts.reduce((a,b)=>a+b)/v.rts.length) : '';
+      const sd = v.rts.length > 1
+        ? Math.round(Math.sqrt(v.rts.map(x=>(x-mn)**2).reduce((a,b)=>a+b)/(v.rts.length-1)))
+        : '';
+      const ac = n ? Math.round(v.accs.filter(a=>a===1).length/n*100)+'%' : '';
+      return [v.k, n, mn, sd, ac];
+    });
+  }
+
+  const ind = G.results.filter(r => r.task==='lexical_decision' && r.accuracy!==-1);
+  const ws3 = XLSX.utils.aoa_to_sheet([
+    ['condition','target_type','n','mean_rt_ms','sd_rt_ms','accuracy_%'],
+    ...agg(ind, r => r.condition+'|'+r.target_type).map(v => {
+      const [cond,tt] = v[0].split('|');
+      return [cond, tt, v[1], v[2], v[3], v[4]];
+    })
+  ]);
+  XLSX.utils.book_append_sheet(wb, ws3, 'Агрегат задача 1');
+
+  // Лист 4: Агрегат задача 2
+  const det = G.results.filter(r => r.task==='letter_detection' && r.accuracy!==-1);
+  const ws4 = XLSX.utils.aoa_to_sheet([
+    ['vowel','vowel_present','condition','n','mean_rt_ms','sd_rt_ms','accuracy_%'],
+    ...agg(det, r => r.vowel+'|'+r.vowel_present+'|'+r.condition).map(v => {
+      const [vow,vp,cond] = v[0].split('|');
+      return [vow, vp, cond, v[1], v[2], v[3], v[4]];
+    })
+  ]);
+  XLSX.utils.book_append_sheet(wb, ws4, 'Агрегат задача 2');
+
+  // Лист 5: Метаданные
+  const ws5 = XLSX.utils.aoa_to_sheet([
+    ['Параметр','Значение'],
+    ['Участник', G.id], ['Пол', G.sex], ['Возраст', G.age],
+    ['Начало', G.t0], ['Конец', new Date().toISOString()],
+    ['Задача 1 проб', IND.length], ['Задача 2 проб', DET.length],
+    ['Фиксация мс', TF], ['Маска мс', TM], ['Прайм мс', TP],
+    ['Постмаска косвенная мс', TPOST_IND], ['Постмаска прямая мс', TPOST_DIR], ['Таймаут мс', TX], ['МПИ мс', TISI]
+  ]);
+  XLSX.utils.book_append_sheet(wb, ws5, 'Метаданные');
+
+  XLSX.writeFile(wb, `masked_priming_${G.id}_${Date.now()}.xlsx`);
+}
+</script>
+</body>
+</html>
